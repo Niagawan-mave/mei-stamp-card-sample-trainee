@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stamp card</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="ink-texture" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="grain" />
+          <feColorMatrix
+            in="grain"
+            type="matrix"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.2 0 0 0 2.0"
+            result="speckle"
+          />
+          <feComposite in="SourceGraphic" in2="speckle" operator="in" result="speckled" />
+          <feDisplacementMap
+            in="speckled"
+            in2="grain"
+            scale="1.6"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+        <symbol id="chop-cup" viewBox="0 0 64 64">
+          <g filter="url(#ink-texture)">
+            <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="3.6" />
+            <circle cx="32" cy="32" r="23.5" fill="none" stroke="currentColor" stroke-width="1.3" />
+            <path
+              d="M26 17.5c-2.2 2.6 2.2 4.6 0 7.4M32 15.5c-2.2 2.6 2.2 4.6 0 7.4M38 17.5c-2.2 2.6 2.2 4.6 0 7.4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+            />
+            <path d="M20 28h22v6.4c0 6-4.9 10.6-11 10.6s-11-4.6-11-10.6z" fill="currentColor" />
+            <path
+              d="M42 30.4h2.6a4.6 4.6 0 0 1 0 9.2H41"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+            />
+            <path d="M17 48h28" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" />
+          </g>
+        </symbol>
+        <symbol id="cup-outline" viewBox="0 0 64 64">
+          <path
+            d="M22 27h20v6c0 5.5-4.5 9.8-10 9.8s-10-4.3-10-9.8zM42 29.4h2.2a4.2 4.2 0 0 1 0 8.4H41M19 46.5h26"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+      </defs>
+    </svg>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <p class="cafe" id="cafe-name">Mei's Café</p>
+        <nav class="tabs" aria-label="Pages">
+          <a href="#counter" data-page-link="counter">Counter</a>
+          <a href="#regulars" data-page-link="regulars">Regulars</a>
+          <a href="#today" data-page-link="today">Today</a>
+          <a href="#settings" data-page-link="settings">Settings</a>
+        </nav>
+        <label class="duty">
+          <span>Staff on duty</span>
+          <select id="staff-on-duty"></select>
+        </label>
+      </div>
+    </header>
+
+    <main>
+      <section id="page-counter" class="page" aria-labelledby="counter-title">
+        <h1 id="counter-title" class="page-title">Counter</h1>
+
+        <form id="find-form" class="panel" novalidate>
+          <label for="find-phone">Regular's phone number</label>
+          <div class="field-row">
+            <input id="find-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="012-345 6789" />
+            <button type="submit" class="button primary">Find</button>
+          </div>
+        </form>
+
+        <form id="add-form" class="panel" novalidate hidden>
+          <h2>New regular</h2>
+          <p class="muted">Phone: <strong id="add-phone"></strong></p>
+          <label for="add-name">Name</label>
+          <div class="field-row">
+            <input id="add-name" type="text" autocomplete="off" maxlength="60" />
+            <button type="submit" class="button primary">Add regular</button>
+          </div>
+        </form>
+
+        <section id="card" class="loyalty-card" aria-labelledby="card-name" hidden>
+          <div class="card-top">
+            <div>
+              <p class="card-cafe" id="card-cafe"></p>
+              <h2 id="card-name"></h2>
+              <p id="card-phone" class="card-phone"></p>
+            </div>
+            <p id="card-status" class="status"></p>
+          </div>
+          <p id="card-inactive" class="inactive-banner" hidden>
+            Deactivated: this regular can't collect stamps.
+          </p>
+          <ol id="card-slots" class="slots"></ol>
+        </section>
+
+        <div id="card-actions" class="panel actions-panel" hidden>
+          <form id="stamp-form" novalidate>
+            <label for="receipt-no">Receipt no. (NiagaPos Pro)</label>
+            <div class="field-row">
+              <input id="receipt-no" type="text" autocomplete="off" maxlength="30" placeholder="R-1042" />
+              <button type="submit" class="button primary">Add stamp</button>
+            </div>
+          </form>
+          <div class="button-row">
+            <button id="give-free-drink" type="button" class="button secondary">Redeem reward</button>
+            <button id="undo-open" type="button" class="button ghost">Undo last stamp</button>
+          </div>
+          <form id="undo-form" class="undo-form" novalidate hidden>
+            <label for="undo-reason">Why undo the last stamp?</label>
+            <div class="field-row">
+              <input
+                id="undo-reason"
+                type="text"
+                autocomplete="off"
+                maxlength="200"
+                placeholder="Wrong card"
+              />
+              <button type="submit" class="button danger">Undo</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="page-regulars" class="page" aria-labelledby="regulars-title" hidden>
+        <h1 id="regulars-title" class="page-title">Regulars</h1>
+        <form id="regulars-filters" class="panel filters" novalidate>
+          <label>
+            <span>Search</span>
+            <input id="regulars-search" type="search" placeholder="Name or phone" autocomplete="off" />
+          </label>
+          <label>
+            <span>Show</span>
+            <select id="regulars-status">
+              <option value="active">Active</option>
+              <option value="inactive">Deactivated</option>
+              <option value="all">All</option>
+            </select>
+          </label>
+          <label>
+            <span>Sort by</span>
+            <select id="regulars-sort">
+              <option value="name">Name</option>
+              <option value="stamps">Most stamps</option>
+              <option value="newest">Newest</option>
+            </select>
+          </label>
+        </form>
+
+        <form id="edit-form" class="panel" novalidate hidden>
+          <h2>Edit regular</h2>
+          <div class="two-fields">
+            <label>
+              <span>Name</span>
+              <input id="edit-name" type="text" maxlength="60" autocomplete="off" />
+            </label>
+            <label>
+              <span>Phone</span>
+              <input id="edit-phone" type="tel" maxlength="20" autocomplete="off" />
+            </label>
+          </div>
+          <div class="button-row">
+            <button type="submit" class="button primary">Save</button>
+            <button type="button" id="edit-cancel" class="button ghost">Cancel</button>
+          </div>
+        </form>
+
+        <div class="panel table-panel">
+          <table class="regulars-table">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Phone</th>
+                <th scope="col">Stamps</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="regulars-rows"></tbody>
+          </table>
+          <p id="regulars-empty" class="muted" hidden>No regulars match.</p>
+          <nav class="pager" aria-label="Pages of regulars">
+            <button id="page-prev" type="button" class="button ghost">Previous</button>
+            <span id="page-info"></span>
+            <button id="page-next" type="button" class="button ghost">Next</button>
+          </nav>
+        </div>
+      </section>
+
+      <section id="page-today" class="page" aria-labelledby="today-title" hidden>
+        <h1 id="today-title" class="page-title">Today</h1>
+        <p id="today-date" class="muted"></p>
+        <div class="stats">
+          <div class="stat"><b id="today-stamps">–</b><span>stamps given</span></div>
+          <div class="stat"><b id="today-drinks">–</b><span>free drinks given</span></div>
+          <div class="stat"><b id="today-active">–</b><span>active regulars</span></div>
+        </div>
+        <button id="today-refresh" type="button" class="button ghost">Refresh</button>
+      </section>
+
+      <section id="page-settings" class="page" aria-labelledby="settings-title" hidden>
+        <h1 id="settings-title" class="page-title">Settings</h1>
+        <form id="settings-form" class="panel" novalidate>
+          <label for="settings-cafe">Café name</label>
+          <input id="settings-cafe" type="text" maxlength="40" autocomplete="off" />
+          <label for="settings-stamps">Stamps for a free drink</label>
+          <input id="settings-stamps" type="number" inputmode="numeric" step="1" min="1" />
+          <p class="muted">From 5 to 20. Changes apply to every card straight away.</p>
+          <button type="submit" class="button primary">Save settings</button>
+        </form>
+      </section>
+
+      <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+    </main>
+  </body>
+</html>
